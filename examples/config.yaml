@@ -1,0 +1,14 @@
+# fsfeed config. Paths and names are examples.
+listen: "0.0.0.0:8095"
+tokens_file: /etc/fsfeed/tokens   # "name: token" per line, chmod 600
+max_entries: 100000               # per root; oldest changes are forgotten beyond this
+
+roots:
+  - name: pictures
+    path: /srv/data/pictures
+    # ignore_dirs replaces the default list of NAS housekeeping directories
+    # (@eaDir, #recycle, #snapshot, .SynologyWorkingDirectory, @tmp,
+    # .@__thumb, @Recycle). Uncomment to change it:
+    # ignore_dirs: ["@eaDir", "#recycle"]
+    # ignore_files: base-name globs to drop (none by default).
+    # ignore_files: ["*.tmp", "*_exiftool_tmp"]

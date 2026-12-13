@@ -1,0 +1,26 @@
+[Unit]
+Description=fsfeed: serve file changes under watched directories
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/fsfeed --config /etc/fsfeed/config.yaml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=10
+# Any user that can read (and list) the watched trees. fsfeed never opens
+# files for reading or writing.
+User=fsfeed
+Group=fsfeed
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# ProtectHome is left off: watched trees often live under home-like paths.
+
+[Install]
+WantedBy=multi-user.target
