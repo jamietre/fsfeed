@@ -139,6 +139,14 @@ func (c *Config) validate() error {
 			}
 		}
 	}
+	for i, a := range c.Roots {
+		for _, b := range c.Roots[i+1:] {
+			pa, pb := filepath.Clean(a.Path), filepath.Clean(b.Path)
+			if pa == pb || strings.HasPrefix(pb, pa+"/") || strings.HasPrefix(pa, pb+"/") {
+				errs = append(errs, fmt.Errorf("roots %q and %q overlap; one directory can belong to only one root", a.Name, b.Name))
+			}
+		}
+	}
 	return errors.Join(errs...)
 }
 

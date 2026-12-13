@@ -67,6 +67,13 @@ roots:
 	}
 }
 
+func TestOverlappingRootsRejected(t *testing.T) {
+	_, err := Parse([]byte("tokens_file: /t\nroots:\n  - {name: a, path: /data/pictures}\n  - {name: b, path: /data/pictures/2024}\n  - {name: c, path: /data/pictures2}\n"))
+	if err == nil || !strings.Contains(err.Error(), `"a" and "b" overlap`) || strings.Contains(err.Error(), `"c"`) {
+		t.Fatalf("got %v", err)
+	}
+}
+
 func TestUnknownFieldsRejected(t *testing.T) {
 	_, err := Parse([]byte("tokens_file: /t\nlisten_addr: x\nroots: [{name: a, path: /a}]\n"))
 	if err == nil || !strings.Contains(err.Error(), "listen_addr") {
