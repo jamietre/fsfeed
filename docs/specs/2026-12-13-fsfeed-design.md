@@ -56,9 +56,15 @@ generic, so it rarely needs redeploying.
   within one run.
 - **Cursor:** `<run id>.<sequence>`, opaque to consumers. It means "I've seen
   everything up to here".
-- **Floor:** per root, the highest sequence number fsfeed has *forgotten*
-  (evicted, or lost to an overflow). A cursor at or below the floor can't be
-  served exactly, so the answer is "rescan".
+- **Floor:** per root, the lowest cursor sequence fsfeed can still answer
+  for. A cursor below the floor can't be served exactly, so the answer is
+  "rescan".
+  - Eviction sets the floor to the highest evicted sequence: a consumer at
+    exactly that sequence had already seen it.
+  - Lost events (overflow, a root coming back) set the floor to a freshly
+    taken sequence number. Every cursor issued before the loss is below it,
+    and the cursor handed out with the rescan answer is not, so the consumer
+    rescans once rather than on every poll.
 
 ## API
 
@@ -103,7 +109,7 @@ The request is answered with a resync instead when:
 
 - there is no `cursor` (a consumer's first poll);
 - the cursor's run id isn't this run's (fsfeed restarted);
-- the cursor's sequence is at or below the root's floor;
+- the cursor's sequence is below the root's floor;
 - the root's watch is degraded (see "Failure handling").
 
 ```json

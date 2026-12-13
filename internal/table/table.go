@@ -134,8 +134,9 @@ func (t *Table) Since(after uint64, limit int) (changes []Change, more bool) {
 	return changes, false
 }
 
-// RaiseFloor marks everything up to seq as unknown: cursors at or below it
-// must resync. Used when events may have been lost.
+// RaiseFloor sets the floor to at least seq: cursors below it must resync.
+// After lost events, pass a freshly taken sequence number, so every cursor
+// issued before the loss is below it and cursors issued afterwards are not.
 func (t *Table) RaiseFloor(seq uint64) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -144,7 +145,9 @@ func (t *Table) RaiseFloor(seq uint64) {
 	}
 }
 
-// Floor is the highest sequence the table can no longer answer for.
+// Floor is the lowest cursor sequence the table can still answer for:
+// cursors below it must resync. Eviction sets it to the highest evicted
+// sequence (a consumer at exactly that sequence had already seen it).
 func (t *Table) Floor() uint64 {
 	t.mu.Lock()
 	defer t.mu.Unlock()

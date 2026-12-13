@@ -301,7 +301,7 @@ func (w *Watcher) retry(r *root, interval time.Duration) {
 		}
 		r.degraded, r.reason, r.retrying = false, "", false
 		// Anyone who polled during the outage must rescan once more.
-		r.Table.RaiseFloor(w.seq.Load())
+		r.Table.RaiseFloor(w.seq.Add(1))
 		w.log.Info("root recovered", "root", r.Name, "dirs", len(r.wds))
 		w.mu.Unlock()
 		return
@@ -413,10 +413,10 @@ func (w *Watcher) handle(wd int32, mask uint32, name string) {
 // holds mu.
 func (w *Watcher) overflow() {
 	n := w.overflows.Add(1)
-	head := w.seq.Load()
+	floor := w.seq.Add(1)
 	w.log.Warn("inotify queue overflowed; consumers will resync", "overflows", n)
 	for _, r := range w.roots {
-		r.Table.RaiseFloor(head)
+		r.Table.RaiseFloor(floor)
 		if r.degraded {
 			continue
 		}
